@@ -342,9 +342,33 @@
         <div class="q-scale-ends"><span>${lo}</span>${bands ? `<span class="q-dim">нормы: ${bands[0] > lo ? `низкое ≤ ${fmt(bands[0])} · ` : ""}высокое ≥ ${fmt(bands[1])}</span>` : ""}<span>${hi}</span></div>
       </div>`;
     });
+    html += compositeHtml(spec, scores);
     const verdict = styleVerdict(level.anxiety, level.avoidance);
     if (verdict) html += `<p class="q-verdict">${verdict}</p>`;
     return html;
+  }
+
+  // Составной показатель вида «сумма одних шкал минус другие» (напр. общий балл IPPA).
+  // Границ норм у него нет — показываем только значение и из чего оно сложено.
+  function compositeHtml(spec, scores) {
+    const c = spec.composite;
+    if (!c) return "";
+    const need = [...(c.plus || []), ...(c.minus || [])];
+    if (need.some((a) => scores[a] == null)) return "";
+    const sum = (list, sign) => (list || []).reduce((a, x) => a + sign * scores[x], 0);
+    const v = sum(c.plus, 1) + sum(c.minus, -1);
+    const bound = (list, edge) => (list || []).reduce((a, x) => a + (spec.axes[x].range || [1, 7])[edge], 0);
+    const lo = bound(c.plus, 0) - bound(c.minus, 1);
+    const hi = bound(c.plus, 1) - bound(c.minus, 0);
+    const pct = Math.max(0, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+    const formula = (c.plus || []).map((a) => spec.axes[a].label).join(" + ") +
+      (c.minus || []).map((a) => " − " + spec.axes[a].label).join("");
+    return `<div class="q-axis">
+      <div class="q-axis-head"><b>${escapeHtml(c.label)}</b>
+        <span class="q-score">${fmt(v)}</span>
+        <span class="q-dim">${escapeHtml(formula)}; шкала ${fmt(lo)}…${fmt(hi)}, границ норм нет</span></div>
+      <div class="q-bar"><span style="width:${pct.toFixed(1)}%"></span></div>
+    </div>`;
   }
 
   function styleVerdict(anx, avo) {
