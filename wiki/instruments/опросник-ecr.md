@@ -7,6 +7,7 @@ lang: en
 items: 36
 scales: [avoidance, anxiety]
 response_scale: 1–7
+interactive: true
 tags: [методика, ecr, привязанность-взрослых, двумерная-модель, психометрия]
 status: core
 ---
@@ -72,6 +73,17 @@ ECR — две получившиеся шкалы по 18 пунктов.
 34. `.50` When romantic partners disapprove of me, I feel really bad about myself.
 36. `.50` I resent it when my partner spends time away from me.
 
+## Как трактовать
+
+Обе шкалы — среднее по 18 пунктам, диапазон 1–7; **нормативных отсечек авторы не публикуют**
+(в англоязычной традиции принято сравнивать с распределением собственной выборки, а не с фиксированной
+нормой). Ориентир для чтения: 4 — середина шкалы; ниже 3 — скорее низкий полюс, выше 5 — скорее высокий.
+
+Читать нужно сочетание: низко по обеим осям — надёжный полюс; высокая тревога при низком избегании —
+тревожно-озабоченный; низкая тревога при высоком избегании — отстранённый; высоко по обеим —
+тревожно-избегающий ([[стили-привязанности-взрослых]]). Русские нормы есть только у
+[[опросник-опбл|ОПБЛ]] и [[опросник-ecr-rs|ECR-RS-Ru]].
+
 ## Что дальше
 
 - **Психометрическое уточнение** — [[опросник-ecr-r|ECR-R]] ([[fraley-waller-brennan-2000|Fraley et al. 2000]]):
@@ -94,3 +106,19 @@ ECR — две получившиеся шкалы по 18 пунктов.
 - Сайт лаборатории Фрэйли, `measures/brennan.html` (пункты из главы 1998 г.) —
   raw `web-fraley-measures - ECR ECR-R ECR-RS items and scoring`.
 
+```quiz
+{
+  "id": "ecr",
+  "aggregate": "mean",
+  "scale": ["disagree strongly", "disagree", "disagree slightly", "neutral / mixed", "agree slightly", "agree", "agree strongly"],
+  "axes": {
+    "avoidance": {"label": "Avoidance (избегание)", "range": [1, 7]},
+    "anxiety": {"label": "Anxiety (беспокойство)", "range": [1, 7]}
+  },
+  "sections": [
+    {"heading": "Avoidance (18 пунктов, α = .94)", "axis": "avoidance", "items": 18},
+    {"heading": "Anxiety (18 пунктов, α = .91)", "axis": "anxiety", "items": 18}
+  ],
+  "norms": "Нормативных отсечек для ECR авторы не публикуют — показатель имеет смысл сравнивать с распределением своей выборки."
+}
+```

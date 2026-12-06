@@ -74,6 +74,48 @@ def slug_of(category, stem):
     return stem
 
 
+QUIZ_BLOCK = re.compile(r"\n?```quiz\s*\n(.*?)\n```[ \t]*\n?", re.S)
+
+
+def extract_quiz(body, stem):
+    """Вырезает из тела блок ```quiz с JSON-конфигом интерактивного опросника.
+
+    Сами пункты в конфиге не дублируются — их фронтенд берёт из отрендеренного
+    markdown (нумерованные списки под указанными заголовками). Конфиг задаёт
+    только шкалу ответов, ключ (по пометкам `*(Б)*` / `*(И, R)*` или по разделу)
+    и границы норм.
+    """
+    m = QUIZ_BLOCK.search(body)
+    if not m:
+        return body, None
+    try:
+        quiz = json.loads(m.group(1))
+    except json.JSONDecodeError as e:
+        print(f"  ! {stem}: блок ```quiz не разобран как JSON ({e}) — интерактив выключен")
+        return body, None
+    return body[:m.start()] + "\n" + body[m.end():], quiz
+
+
+def check_quiz(page):
+    """Сверяет, что разделы из конфига есть в тексте и в них ожидаемое число пунктов."""
+    problems = []
+    body = page["_body"]
+    for sec in page["quiz"].get("sections", []):
+        head = sec.get("heading", "")
+        m = re.search(r"^#{2,4}\s+" + re.escape(head) + r"\s*$", body, re.M)
+        if not m:
+            problems.append(f'раздел «{head}» не найден')
+            continue
+        rest = body[m.end():]
+        nxt = re.search(r"^#{2,4}\s+", rest, re.M)
+        chunk = rest[:nxt.start()] if nxt else rest
+        n = len(re.findall(r"^\d+\.\s+\S", chunk, re.M))
+        want = sec.get("items")
+        if want and n != want:
+            problems.append(f'раздел «{head}»: пунктов {n}, ожидалось {want}')
+    return problems
+
+
 def load_pages():
     pages = []
     for cat in CATEGORIES:
@@ -83,6 +125,7 @@ def load_pages():
         for f in sorted(d.glob("*.md")):
             text = f.read_text(encoding="utf-8")
             meta, body = parse_frontmatter(text)
+            body, quiz = extract_quiz(body, f.stem)
             stem = f.stem
             pages.append({
                 "stem": stem,
@@ -91,6 +134,7 @@ def load_pages():
                 "title": title_of(body, stem),
                 "type": meta.get("type", ""),
                 "tags": meta.get("tags", []),
+                "quiz": quiz,
                 "_body": body,
             })
     return pages
@@ -163,16 +207,21 @@ def main(argv=None):
     registry = build_registry(pages)
     edges = resolve_links(pages, registry)
 
-    out_pages = [{
-        "slug": p["slug"],
-        "stem": p["stem"],
-        "category": p["category"],
-        "title": p["title"],
-        "type": p["type"],
-        "tags": p["tags"],
-        "md": p["html_md"],
-        "backlinks": p["backlinks"],
-    } for p in pages]
+    out_pages = []
+    for p in pages:
+        page = {
+            "slug": p["slug"],
+            "stem": p["stem"],
+            "category": p["category"],
+            "title": p["title"],
+            "type": p["type"],
+            "tags": p["tags"],
+            "md": p["html_md"],
+            "backlinks": p["backlinks"],
+        }
+        if p.get("quiz"):
+            page["quiz"] = p["quiz"]
+        out_pages.append(page)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
@@ -200,6 +249,12 @@ def main(argv=None):
         print(f"orphan wikilink-целей (нет страницы): {len(orphans)}; топ:")
         for t, c in top:
             print(f"  {c:3d}  {t}")
+
+        quizzes = [p for p in pages if p.get("quiz")]
+        bad = [(p["stem"], pr) for p in quizzes for pr in check_quiz(p)]
+        print(f"интерактивных опросников: {len(quizzes)}; проблем: {len(bad)}")
+        for stem, pr in bad:
+            print(f"  ! {stem}: {pr}")
 
 
 if __name__ == "__main__":

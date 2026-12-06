@@ -175,3 +175,45 @@ mark { background: var(--accent-soft); color: inherit; padding: 0 1px; border-ra
   .main { padding: 20px 16px 70px; }
   .brand-name { display: none; }
 }
+
+/* интерактивный опросник */
+.quiz-list li { margin-bottom: 12px; }
+.quiz-list .q-mark { color: var(--text-dim); font-size: 13px; }
+.q-scale { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+.q-opt { cursor: pointer; }
+.q-opt input { position: absolute; opacity: 0; width: 0; height: 0; }
+.q-opt span {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 30px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg-soft); color: var(--text-dim); font-size: 14px; user-select: none;
+}
+.q-opt:hover span { border-color: var(--accent); color: var(--text); }
+.q-opt input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.q-opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.quiz-panel {
+  margin: 32px 0 8px; padding: 4px 18px 18px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+}
+.quiz-panel h2 { border: 0; margin-top: 14px; }
+.quiz-panel h3 { font-size: 16px; margin: 18px 0 6px; }
+.q-axis { margin: 10px 0 14px; }
+.q-axis-head { display: flex; align-items: baseline; gap: 8px; }
+.q-score { font-size: 20px; font-weight: 700; color: var(--accent); }
+.q-band { font-size: 13px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.q-band.q-low { background: var(--bg-soft); }
+.q-band.q-mid { background: var(--accent-soft); }
+.q-band.q-high { background: var(--accent); color: #fff; border-color: var(--accent); }
+.q-bar { height: 8px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--line); overflow: hidden; margin: 6px 0 2px; }
+.q-bar span { display: block; height: 100%; background: var(--accent); }
+.q-scale-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
+.q-verdict { background: var(--bg-soft); border-left: 3px solid var(--accent); padding: 8px 12px; border-radius: 0 8px 8px 0; }
+.q-progress { color: var(--text-dim); }
+.q-note { font-size: 13px; color: var(--text-dim); }
+.q-dim { color: var(--text-dim); font-size: 13px; font-weight: 400; }
+.q-reset {
+  font: inherit; font-size: 14px; cursor: pointer; padding: 6px 14px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg-soft); color: var(--text);
+}
+.q-reset:hover { border-color: var(--accent); }
+@media (max-width: 480px) { .q-opt span { width: 30px; } }
