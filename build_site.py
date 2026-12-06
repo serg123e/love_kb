@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Сборка статического SPA-сайта вики love_kb.
 
-Сканирует wiki/{topics,concepts,entities,sources}/*.md, парсит frontmatter,
+Сканирует wiki/{topics,concepts,instruments,entities,sources}/*.md, парсит frontmatter,
 разрешает `[[wikilinks]]` во внутренние ссылки `#/p/<slug>`, считает обратные
 ссылки (backlinks) и пишет единый `data/pages.json`, который грузит фронтенд.
 
@@ -23,10 +23,11 @@ ROOT = Path(__file__).parent
 WIKI = ROOT / "wiki"
 OUT = ROOT / "data" / "pages.json"
 
-CATEGORIES = ["topics", "concepts", "entities", "sources"]
+CATEGORIES = ["topics", "concepts", "instruments", "entities", "sources"]
 CAT_RU = {
     "topics": "Темы",
     "concepts": "Понятия",
+    "instruments": "Методики",
     "entities": "Сущности",
     "sources": "Источники",
 }
